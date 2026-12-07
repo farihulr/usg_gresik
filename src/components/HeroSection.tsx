@@ -36,10 +36,10 @@ export function HeroSection({
 
   return (
     <section id="beranda" className="bg-white border-b border-slate-200">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8 sm:pt-8 sm:pb-10 lg:pt-12 lg:pb-12">
-        {/* 2-Column Balanced Split Hero */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
-          <div className="lg:col-span-6 flex flex-col justify-center">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-6 sm:pt-6 sm:pb-8 lg:pt-12 lg:pb-12">
+        {/* 2-Column Balanced Split Hero (Left text column hidden on mobile) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-stretch">
+          <div className="hidden lg:flex lg:col-span-6 flex-col justify-center">
             <p className="text-sm font-medium text-emerald-700 mb-3">
               Universitas Sunan Gresik · Sidayu, Kabupaten Gresik
             </p>
@@ -81,7 +81,7 @@ export function HeroSection({
           </div>
 
           <div className="lg:col-span-6">
-            <div className="relative w-full h-full min-h-[260px] lg:min-h-[360px] rounded-xl overflow-hidden bg-slate-900 border border-slate-200">
+            <div className="relative w-full h-full min-h-[200px] sm:min-h-[240px] lg:min-h-[360px] rounded-xl overflow-hidden bg-slate-900 border border-slate-200">
               {!imgError ? (
                 <img
                   src={HERO_STADIUM_IMAGE}
@@ -119,7 +119,7 @@ export function HeroSection({
         <form
           onSubmit={handleSubmit}
           aria-label="Cari jadwal lapangan tersedia"
-          className="mt-8 p-4 sm:p-5 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 items-end"
+          className="mt-5 lg:mt-8 p-4 sm:p-5 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 items-end"
         >
           <div className="lg:col-span-4">
             <label
