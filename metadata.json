@@ -1,0 +1,6 @@
+{
+  "name": "Stadion USG — Universitas Sunan Gresik",
+  "description": "Platform cek jadwal ketersediaan lapangan dan pemesanan venue olahraga Stadion USG Universitas Sunan Gresik secara online.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
