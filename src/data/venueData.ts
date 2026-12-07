@@ -149,9 +149,17 @@ export const VENUE_FACILITIES = [
   },
 ];
 
-const DAY_NAMES_ID = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
-const FULL_DAY_NAMES_ID = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-const MONTH_NAMES_ID = [
+export const DAY_NAMES_ID = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+export const FULL_DAY_NAMES_ID = [
+  'Minggu',
+  'Senin',
+  'Selasa',
+  'Rabu',
+  'Kamis',
+  'Jumat',
+  'Sabtu',
+];
+export const MONTH_NAMES_ID = [
   'Jan',
   'Feb',
   'Mar',
@@ -164,6 +172,20 @@ const MONTH_NAMES_ID = [
   'Okt',
   'Nov',
   'Des',
+];
+export const FULL_MONTH_NAMES_ID = [
+  'Januari',
+  'Februari',
+  'Maret',
+  'April',
+  'Mei',
+  'Juni',
+  'Juli',
+  'Agustus',
+  'September',
+  'Oktober',
+  'November',
+  'Desember',
 ];
 
 export interface DateOption {
@@ -183,6 +205,41 @@ export function formatDateISO(date: Date): string {
   return `${year}-${month}-${day}`;
 }
 
+export function parseDateISO(dateISO: string): Date {
+  const [y, m, d] = dateISO.split('-').map(Number);
+  const dt = new Date(y, (m || 1) - 1, d || 1);
+  dt.setHours(0, 0, 0, 0);
+  return dt;
+}
+
+export function getDayOffsetFromToday(dateISO: string): number {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const target = parseDateISO(dateISO);
+  return Math.round((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+}
+
+export function getDateOptionFromISO(dateISO: string): DateOption {
+  const d = parseDateISO(dateISO);
+  const offset = getDayOffsetFromToday(dateISO);
+  const shortDay = DAY_NAMES_ID[d.getDay()];
+  const fullDay = FULL_DAY_NAMES_ID[d.getDay()];
+  const dateNumber = String(d.getDate());
+  const monthShort = MONTH_NAMES_ID[d.getMonth()];
+  const fullMonth = FULL_MONTH_NAMES_ID[d.getMonth()];
+  const relativeLabel = offset === 0 ? 'Hari Ini' : offset === 1 ? 'Besok' : shortDay;
+
+  return {
+    dateISO,
+    shortDay,
+    fullDay,
+    dateNumber,
+    monthShort,
+    relativeLabel,
+    fullLabel: `${fullDay}, ${dateNumber} ${fullMonth} ${d.getFullYear()}`,
+  };
+}
+
 export function getNextSevenDays(): DateOption[] {
   const result: DateOption[] = [];
   const today = new Date();
@@ -191,22 +248,7 @@ export function getNextSevenDays(): DateOption[] {
   for (let i = 0; i < 7; i++) {
     const d = new Date(today);
     d.setDate(today.getDate() + i);
-    const dateISO = formatDateISO(d);
-    const shortDay = DAY_NAMES_ID[d.getDay()];
-    const fullDay = FULL_DAY_NAMES_ID[d.getDay()];
-    const dateNumber = String(d.getDate());
-    const monthShort = MONTH_NAMES_ID[d.getMonth()];
-    const relativeLabel = i === 0 ? 'Hari Ini' : i === 1 ? 'Besok' : shortDay;
-
-    result.push({
-      dateISO,
-      shortDay,
-      fullDay,
-      dateNumber,
-      monthShort,
-      relativeLabel,
-      fullLabel: `${fullDay}, ${dateNumber} ${monthShort} ${d.getFullYear()}`,
-    });
+    result.push(getDateOptionFromISO(formatDateISO(d)));
   }
   return result;
 }

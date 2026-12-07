@@ -1,6 +1,5 @@
-import { Calendar, Clock, MapPin, MessageCircle, Search } from 'lucide-react';
+import { Clock, MapPin, MessageCircle, Search } from 'lucide-react';
 import { useState } from 'react';
-import type { DateOption } from '../data/venueData';
 import {
   FIELDS,
   HERO_STADIUM_IMAGE,
@@ -8,9 +7,9 @@ import {
   buildWhatsAppUrl,
 } from '../data/venueData';
 import type { TimePeriod } from '../types/venue';
+import { CalendarPopover } from './CalendarPicker';
 
 interface HeroSectionProps {
-  dates: DateOption[];
   selectedFieldFilter: string;
   selectedDateISO: string;
   selectedPeriod: TimePeriod;
@@ -19,7 +18,6 @@ interface HeroSectionProps {
 }
 
 export function HeroSection({
-  dates,
   selectedFieldFilter,
   selectedDateISO,
   selectedPeriod,
@@ -158,26 +156,11 @@ export function HeroSection({
             >
               Tanggal Main
             </label>
-            <div className="relative">
-              <Calendar
-                className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-                aria-hidden="true"
-              />
-              <select
-                id="quick-date"
-                value={draftDate}
-                onChange={(e) => setDraftDate(e.target.value)}
-                className="w-full h-11 pl-9 pr-3 rounded-lg bg-white border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600"
-              >
-                {dates.map((d) => (
-                  <option key={d.dateISO} value={d.dateISO}>
-                    {d.relativeLabel === 'Hari Ini' || d.relativeLabel === 'Besok'
-                      ? `${d.relativeLabel} · ${d.dateNumber} ${d.monthShort}`
-                      : d.fullLabel}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <CalendarPopover
+              id="quick-date"
+              selectedDateISO={draftDate}
+              onSelectDate={setDraftDate}
+            />
           </div>
 
           <div className="lg:col-span-3">

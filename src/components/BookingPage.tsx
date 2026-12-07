@@ -1,7 +1,6 @@
 import {
   ArrowLeft,
   Building2,
-  Calendar,
   Check,
   CheckCircle2,
   Copy,
@@ -11,7 +10,6 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useState } from 'react';
-import type { DateOption } from '../data/venueData';
 import {
   BANK_ACCOUNTS,
   FIELDS,
@@ -26,10 +24,10 @@ import type {
   SelectedSlotItem,
   TimeSlot,
 } from '../types/venue';
+import { CalendarPopover } from './CalendarPicker';
 import { QrCodeCard } from './QrCodeCard';
 
 interface BookingPageProps {
-  dates: DateOption[];
   selectedDateISO: string;
   onSelectDate: (dateISO: string) => void;
   slotsForSelectedDate: TimeSlot[];
@@ -77,7 +75,6 @@ export function formatPaymentMethodLabel(method: PaymentMethod): string {
 }
 
 export function BookingPage({
-  dates,
   selectedDateISO,
   onSelectDate,
   slotsForSelectedDate,
@@ -667,22 +664,12 @@ export function BookingPage({
                     Klik jam tersedia untuk dimasukkan ke daftar booking Anda.
                   </p>
                 </div>
-                <div className="flex items-center gap-2">
-                  <Calendar className="w-4 h-4 text-slate-400 shrink-0" aria-hidden="true" />
-                  <select
-                    aria-label="Pilih tanggal pada halaman booking"
-                    value={selectedDateISO}
-                    onChange={(e) => onSelectDate(e.target.value)}
-                    className="h-9 px-2.5 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm text-slate-900"
-                  >
-                    {dates.map((d) => (
-                      <option key={d.dateISO} value={d.dateISO}>
-                        {d.relativeLabel === 'Hari Ini' || d.relativeLabel === 'Besok'
-                          ? `${d.relativeLabel} · ${d.dateNumber} ${d.monthShort}`
-                          : d.fullLabel}
-                      </option>
-                    ))}
-                  </select>
+                <div className="w-full sm:w-64">
+                  <CalendarPopover
+                    selectedDateISO={selectedDateISO}
+                    onSelectDate={onSelectDate}
+                    align="right"
+                  />
                 </div>
               </div>
 

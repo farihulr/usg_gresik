@@ -1,7 +1,13 @@
-import { Check, CheckCircle2, Lock, ShoppingBag, Wrench } from 'lucide-react';
+import { CalendarDays, Check, CheckCircle2, Lock, ShoppingBag, Wrench } from 'lucide-react';
 import type { DateOption } from '../data/venueData';
-import { FIELDS, VENUE_INFO, formatRupiah } from '../data/venueData';
+import {
+  FIELDS,
+  VENUE_INFO,
+  formatRupiah,
+  getDateOptionFromISO,
+} from '../data/venueData';
 import type { CustomerCategory, SelectedSlotItem, TimePeriod, TimeSlot } from '../types/venue';
+import { CalendarGrid } from './CalendarPicker';
 
 interface ScheduleMatrixProps {
   dates: DateOption[];
@@ -58,7 +64,10 @@ export function ScheduleMatrix({
       ? FIELDS
       : FIELDS.filter((f) => f.id === selectedFieldFilter);
 
-  const selectedDateObj = dates.find((d) => d.dateISO === selectedDateISO) ?? dates[0];
+  const selectedDateObj = getDateOptionFromISO(selectedDateISO);
+  const totalAvailableForSelectedDate = slotsForSelectedDate.filter(
+    (s) => s.status === 'available'
+  ).length;
 
   const totalBase = selectedSlots.reduce((acc, item) => acc + item.basePrice, 0);
   const totalDiscount = Math.round(totalBase * discountRate);
@@ -74,8 +83,8 @@ export function ScheduleMatrix({
               Cek Jadwal Ketersediaan Lapangan
             </h2>
             <p className="mt-1.5 text-sm sm:text-base text-slate-600 max-w-2xl">
-              Pilih tanggal dan jam main yang masih kosong. Anda dapat memilih lebih dari satu jam
-              atau memesan beberapa lapangan sekaligus dalam satu transaksi.
+              Pilih tanggal pada kalender lalu klik jam main yang masih kosong. Anda dapat memilih
+              beberapa jam sekaligus dalam satu pesanan.
             </p>
           </div>
 
@@ -110,55 +119,99 @@ export function ScheduleMatrix({
           </div>
         </div>
 
-        {/* 7-Day Interactive Date Strip (Swipeable on mobile, 7-col on desktop) */}
-        <div
-          role="tablist"
-          aria-label="Pilih tanggal jadwal"
-          className="flex overflow-x-auto pb-2 snap-x sm:grid sm:grid-cols-4 lg:grid-cols-7 gap-2.5 mb-6"
-        >
-          {dates.map((date) => {
-            const isActive = date.dateISO === selectedDateISO;
-            const availCount = availableCountByDate[date.dateISO] ?? 0;
+        {/* Interactive Monthly Calendar + Selected Date Quick Panel */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
+          <div className="lg:col-span-5 p-4 sm:p-5 rounded-xl bg-slate-50 border border-slate-200">
+            <div className="flex items-center justify-between gap-2 mb-3 pb-3 border-b border-slate-200">
+              <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-900">
+                <CalendarDays className="w-4 h-4 text-emerald-700" aria-hidden="true" />
+                <span>Kalender Tanggal Main</span>
+              </div>
+              <span className="text-[11px] text-slate-500">Angka hijau = slot kosong</span>
+            </div>
 
-            return (
-              <button
-                key={date.dateISO}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                onClick={() => onSelectDate(date.dateISO)}
-                className={`min-w-[128px] sm:min-w-0 snap-start p-3 rounded-xl border text-left transition-colors cursor-pointer min-h-[72px] flex flex-col justify-between shrink-0 ${
-                  isActive
-                    ? 'bg-slate-900 border-slate-900 text-white'
-                    : 'bg-slate-50 border-slate-200 text-slate-900 hover:border-slate-300 hover:bg-slate-100'
-                }`}
+            <CalendarGrid
+              selectedDateISO={selectedDateISO}
+              onSelectDate={onSelectDate}
+              availableCountByDate={availableCountByDate}
+            />
+          </div>
+
+          <div className="lg:col-span-7 p-4 sm:p-5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between gap-5">
+            <div>
+              <p className="text-xs font-semibold text-emerald-700">Tanggal Terpilih</p>
+              <h3 className="mt-1 font-display text-xl sm:text-2xl font-bold text-slate-900">
+                {selectedDateObj.fullLabel}
+              </h3>
+              <p className="mt-1 text-sm text-slate-600 tabular-nums">
+                Tersedia{' '}
+                <span className="font-bold text-emerald-700">
+                  {totalAvailableForSelectedDate} jam kosong
+                </span>{' '}
+                di 4 lapangan Stadion USG untuk tanggal ini.
+              </p>
+            </div>
+
+            <div>
+              <p className="text-xs font-semibold text-slate-600 mb-2.5">
+                Pintasan 7 Hari Terdekat
+              </p>
+              <div
+                role="tablist"
+                aria-label="Pintasan 7 hari terdekat"
+                className="flex overflow-x-auto pb-1 snap-x sm:grid sm:grid-cols-4 lg:grid-cols-4 xl:grid-cols-7 gap-2"
               >
-                <div className="flex items-center justify-between gap-2 w-full">
-                  <span
-                    className={`text-xs font-semibold ${
-                      isActive ? 'text-emerald-400' : 'text-slate-500'
-                    }`}
-                  >
-                    {date.relativeLabel}
-                  </span>
-                  <span
-                    className={`text-xs tabular-nums ${
-                      isActive ? 'text-slate-300' : 'text-slate-500'
-                    }`}
-                  >
-                    {date.dateNumber} {date.monthShort}
-                  </span>
-                </div>
-                <p
-                  className={`mt-2 text-xs font-medium tabular-nums ${
-                    isActive ? 'text-slate-200' : 'text-emerald-700'
-                  }`}
-                >
-                  {availCount} jam kosong
-                </p>
+                {dates.map((date) => {
+                  const isActive = date.dateISO === selectedDateISO;
+                  const availCount = availableCountByDate[date.dateISO] ?? 0;
+
+                  return (
+                    <button
+                      key={date.dateISO}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => onSelectDate(date.dateISO)}
+                      className={`min-w-[104px] sm:min-w-0 snap-start p-2.5 rounded-lg border text-left transition-colors cursor-pointer flex flex-col justify-between shrink-0 ${
+                        isActive
+                          ? 'bg-slate-900 border-slate-900 text-white'
+                          : 'bg-white border-slate-200 text-slate-900 hover:border-slate-300 hover:bg-slate-100'
+                      }`}
+                    >
+                      <span
+                        className={`text-[11px] font-semibold ${
+                          isActive ? 'text-emerald-400' : 'text-slate-500'
+                        }`}
+                      >
+                        {date.relativeLabel}
+                      </span>
+                      <span className="text-xs font-bold tabular-nums mt-0.5">
+                        {date.dateNumber} {date.monthShort}
+                      </span>
+                      <span
+                        className={`text-[11px] font-medium tabular-nums mt-1 ${
+                          isActive ? 'text-slate-300' : 'text-emerald-700'
+                        }`}
+                      >
+                        {availCount} jam
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+              <span>Booking dibuka hingga 90 hari ke depan</span>
+              <button
+                type="button"
+                onClick={() => onSelectDate(dates[0].dateISO)}
+                className="text-emerald-700 font-semibold hover:underline cursor-pointer"
+              >
+                Kembali ke Hari Ini
               </button>
-            );
-          })}
+            </div>
+          </div>
         </div>
 
         {/* Filter Toolbar: Field Tabs + Time Period + Only Available */}

@@ -11,8 +11,10 @@ import {
   FIELDS,
   VENUE_INFO,
   buildWhatsAppUrl,
+  formatDateISO,
   formatRupiah,
   generateScheduleForDate,
+  getDayOffsetFromToday,
   getNextSevenDays,
   loadUserBookings,
   saveUserBookings,
@@ -40,25 +42,26 @@ export default function App() {
   const [latestConfirmedBooking, setLatestConfirmedBooking] = useState<BookingRecord | null>(null);
   const [inspectedField, setInspectedField] = useState<FieldSpec | null>(null);
 
-  const schedulesByDate = useMemo(() => {
-    const map: Record<string, TimeSlot[]> = {};
-    dates.forEach((d, idx) => {
-      map[d.dateISO] = generateScheduleForDate(d.dateISO, userBookings, idx);
-    });
-    return map;
-  }, [dates, userBookings]);
-
+  // Pre-compute availability counts for the next 91 days so every calendar cell shows live slot counts
   const availableCountByDate = useMemo(() => {
     const counts: Record<string, number> = {};
-    for (const d of dates) {
-      counts[d.dateISO] = (schedulesByDate[d.dateISO] ?? []).filter(
-        (s) => s.status === 'available'
-      ).length;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    for (let i = 0; i <= 90; i++) {
+      const d = new Date(today);
+      d.setDate(today.getDate() + i);
+      const iso = formatDateISO(d);
+      const daySlots = generateScheduleForDate(iso, userBookings, i);
+      counts[iso] = daySlots.filter((s) => s.status === 'available').length;
     }
     return counts;
-  }, [dates, schedulesByDate]);
+  }, [userBookings]);
 
-  const slotsForSelectedDate = schedulesByDate[selectedDateISO] ?? [];
+  const slotsForSelectedDate = useMemo(() => {
+    const offset = Math.max(0, getDayOffsetFromToday(selectedDateISO));
+    return generateScheduleForDate(selectedDateISO, userBookings, offset);
+  }, [selectedDateISO, userBookings]);
 
   const availabilityCountByFieldForSelectedDate = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -172,7 +175,6 @@ export default function App() {
       <main className="flex-1">
         {activePage === 'booking' ? (
           <BookingPage
-            dates={dates}
             selectedDateISO={selectedDateISO}
             onSelectDate={setSelectedDateISO}
             slotsForSelectedDate={slotsForSelectedDate}
@@ -193,7 +195,6 @@ export default function App() {
         ) : (
           <>
             <HeroSection
-              dates={dates}
               selectedFieldFilter={selectedFieldFilter}
               selectedDateISO={selectedDateISO}
               selectedPeriod={selectedPeriod}
